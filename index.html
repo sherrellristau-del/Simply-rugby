@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Official Club Website</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #fcfcfc; scroll-behavior: smooth; overflow-x: hidden; }
+
+        /* 🌟 升级 1：高斯模糊智能导航栏 */
+        .navbar-public { transition: all 0.4s ease; padding: 1.2rem 0; background-color: transparent; position: fixed; width: 100%; top: 0; z-index: 1000; }
+        .navbar-public.scrolled { background-color: rgba(26, 71, 42, 0.95); backdrop-filter: blur(10px); padding: 0.8rem 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: 900; font-size: 1.6rem; color: #ffffff !important; letter-spacing: 0.5px; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 600; margin-left: 1.5rem; transition: 0.3s; position: relative; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; display: block; margin-top: 5px; right: 0; background: #e67e22; transition: width .3s ease; }
+        .nav-link:hover::after { width: 100%; left: 0; background: #e67e22; }
+        .nav-link:hover { color: #ffffff !important; }
+
+        /* 🌟 按钮质感提升 */
+        .btn-outline-light-custom { border: 2px solid rgba(255,255,255,0.8); color: #ffffff; font-weight: 600; border-radius: 50px; transition: 0.3s; padding: 0.6rem 1.8rem; backdrop-filter: blur(5px); }
+        .btn-outline-light-custom:hover { background-color: #ffffff; color: #1a472a; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .btn-rugby { background: linear-gradient(135deg, #e67e22, #d35400); color: white; font-weight: 700; border-radius: 50px; padding: 0.7rem 2.2rem; border: none; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-rugby:hover { color: white; transform: translateY(-3px); box-shadow: 0 15px 25px rgba(230,126,34,0.4); }
+
+        /* 🌟 升级 2：极具张力的 Hero 区域 */
+        .hero-section { background: linear-gradient(to right, rgba(10, 30, 20, 0.9) 0%, rgba(10, 30, 20, 0.4) 100%), url('https://images.unsplash.com/photo-1544256728-6a56e5458428?q=80&w=1920&auto=format&fit=crop') no-repeat center center; background-size: cover; background-attachment: fixed; height: 100vh; display: flex; align-items: center; color: white; }
+        .text-gradient { background: linear-gradient(45deg, #f1c40f, #e67e22); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-title { font-size: 5.5rem; font-weight: 900; letter-spacing: -2px; margin-bottom: 1.2rem; line-height: 1.1; animation: fadeInUp 1s ease forwards; opacity: 0; transform: translateY(30px); }
+        .hero-subtitle { font-size: 1.3rem; font-weight: 400; max-width: 600px; margin-bottom: 2.5rem; line-height: 1.7; color: rgba(255,255,255,0.85); animation: fadeInUp 1s ease 0.2s forwards; opacity: 0; transform: translateY(30px); }
+        .hero-btns { animation: fadeInUp 1s ease 0.4s forwards; opacity: 0; transform: translateY(30px); }
+
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* 🌟 升级 3：悬浮公告栏 */
+        .announcement-bar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-left: 6px solid #e67e22; padding: 20px 30px; border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); transform: translateY(-50%); z-index: 10; position: relative; }
+
+        /* 全局排版优化 */
+        .section-title { color: #1a472a; font-weight: 900; text-align: center; margin-bottom: 1rem; font-size: 2.5rem; }
+        .section-subtitle { text-align: center; color: #6c757d; margin-bottom: 4rem; font-weight: 500; font-size: 1.1rem; }
+
+        /* 🌟 升级 4：现代化卡片设计 */
+        .feature-card { background: white; border-radius: 20px; padding: 3rem 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.03); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); height: 100%; border: 1px solid rgba(0,0,0,0.02); position: relative; overflow: hidden; }
+        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #1a472a, #e67e22); transform: scaleX(0); transition: transform 0.4s ease; transform-origin: left; }
+        .feature-card:hover { transform: translateY(-15px); box-shadow: 0 20px 40px rgba(26,71,42,0.1); }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .icon-wrapper { width: 80px; height: 80px; background: rgba(230,126,34,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; transition: 0.3s; }
+        .feature-card:hover .icon-wrapper { background: #e67e22; color: white; transform: scale(1.1); }
+        .feature-icon { font-size: 2.5rem; color: #e67e22; transition: 0.3s; }
+        .feature-card:hover .feature-icon { color: white; }
+
+        /* 🌟 升级 5：沉浸式 About 图片堆叠 */
+        .about-img-wrapper { position: relative; }
+        .about-img-main { border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.15); z-index: 2; position: relative; }
+        .about-shape { position: absolute; width: 100%; height: 100%; background: #1a472a; border-radius: 20px; top: 20px; left: -20px; z-index: 1; opacity: 0.1; }
+
+        /* 🌟 升级 6：比赛对阵卡片 (Ticket 风格) */
+        .match-card { background: white; border-radius: 16px; border: none; box-shadow: 0 8px 25px rgba(0,0,0,0.04); transition: 0.3s; overflow: hidden; }
+        .match-card:hover { transform: translateX(10px); border-left: 6px solid #1a472a; box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+        .match-date-box { background: #f8f9fa; text-align: center; padding: 20px; border-right: 2px dashed #eee; min-width: 140px; }
+
+        footer { background-color: #0a140f; color: #a0aab2; padding: 5rem 0 2rem 0; }
+        footer h5 { color: white; font-weight: 700; margin-bottom: 1.5rem; }
+        footer ul { list-style: none; padding: 0; }
+        footer ul li { margin-bottom: 1rem; }
+        footer a { color: #a0aab2; text-decoration: none; transition: 0.3s; }
+        footer a:hover { color: #e67e22; padding-left: 8px; }
+
+        .nav-avatar-img { border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.9); transition: 0.3s; cursor: pointer; }
+        .nav-avatar-container:hover .nav-avatar-img { border-color: #e67e22; transform: scale(1.1); box-shadow: 0 0 15px rgba(230,126,34,0.5); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-public" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="index.html"><i class="fa-solid fa-football me-2 text-warning"></i>Simply Rugby</a>
+        <button class="navbar-toggler border-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fa-solid fa-bars text-white"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#announcements">News</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#squads">Our Squads</a></li>
+                <li class="nav-item"><a class="nav-link" href="#fixtures">Match Schedule</a></li>
+            </ul>
+
+            <div class="d-flex gap-3 align-items-center mt-3 mt-lg-0">
+                <a href="login.html" id="navLoginBtn" class="btn btn-outline-light-custom">Member Login</a>
+                <a href="register.html" id="navJoinBtn" class="btn btn-rugby">Join the Club</a>
+
+                <div id="navUserAvatarSection" class="d-none d-flex align-items-center gap-2 text-white nav-avatar-container" title="Go to Dashboard" onclick="window.location.href='home.html'">
+                    <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=60&auto=format&fit=crop" id="navUserAvatarImg" alt="Avatar" class="nav-avatar-img" width="42" height="42">
+                    <span id="navUsernameDisplay" class="fw-bold fs-6 ms-1"></span>
+                </div>
+
+                <button id="navLogoutBtn" class="btn btn-outline-danger d-none fw-bold btn-sm ms-2" style="border-radius: 50%; width: 40px; height: 40px;" onclick="logout()" title="Sign Out">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<header class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-dark px-3 py-2 mb-4 fw-bold fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-shield-halved text-success me-2"></i>Scottish Rugby Union Approved</span>
+                <h1 class="hero-title">Passion. <br><span class="text-gradient">Power. Pride.</span></h1>
+                <p class="hero-subtitle">Welcome to Simply Rugby. We provide elite coaching and pathway development for players of all ages, ensuring everyone achieves their full potential on the pitch.</p>
+                <div class="d-flex gap-3 hero-btns">
+                    <a href="login.html" id="mainPortalBtn" class="btn btn-rugby btn-lg shadow-lg">Enter Member Portal <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                    <a href="#about" class="btn btn-outline-light-custom btn-lg">Discover More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section id="announcements" class="container">
+    <div class="announcement-bar d-flex align-items-center">
+        <div class="me-4 text-warning" style="font-size: 2.5rem;"><i class="fa-solid fa-bolt"></i></div>
+        <div class="flex-grow-1">
+            <h6 class="fw-bold text-muted text-uppercase mb-1" style="font-size: 0.8rem; letter-spacing: 1px;">Breaking News</h6>
+            <div id="newsCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+                <div class="carousel-inner text-dark fw-medium fs-5" id="newsContainer">
+                    <div class="text-center text-muted small py-2"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading announcements...</div>
+                </div>
+            </div>
+        </div>
+        <div class="ms-3 d-none d-md-block">
+            <button class="btn btn-sm btn-light rounded-circle shadow-sm me-1" type="button" data-bs-target="#newsCarousel" data-bs-slide="prev"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-sm btn-light rounded-circle shadow-sm" type="button" data-bs-target="#newsCarousel" data-bs-slide="next"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="py-5 mt-4">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5 order-2 order-lg-1 about-img-wrapper">
+                <div class="about-shape"></div>
+                <img src="images/Rugby.jpg" alt="Rugby Team" class="img-fluid about-img-main">
+            </div>
+            <div class="col-lg-6 offset-lg-1 order-1 order-lg-2">
+                <h6 class="text-success fw-bold text-uppercase tracking-wide mb-2">Our Philosophy</h6>
+                <h2 class="fw-bold mb-4 text-dark" style="font-size: 2.8rem; line-height: 1.2;">A Community Built on <br>Rugby Excellence.</h2>
+                <p class="text-muted mb-4" style="font-size: 1.1rem; line-height: 1.8;">Simply Rugby is a premier Scottish-based club dedicated to fostering talent at every level. Our membership spans across Non-Playing social members to active Junior and Senior players.</p>
+                <div class="row g-3 mb-5">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center"><i class="fa-solid fa-shield-check text-warning fs-3 me-3"></i><span class="fw-bold text-dark">Fully SRU Insured</span></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center"><i class="fa-solid fa-chalkboard-user text-primary fs-3 me-3"></i><span class="fw-bold text-dark">Elite Coaching</span></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center"><i class="fa-solid fa-users-viewfinder text-danger fs-3 me-3"></i><span class="fw-bold text-dark">Pathway Trials</span></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center"><i class="fa-solid fa-handshake-angle text-success fs-3 me-3"></i><span class="fw-bold text-dark">Community First</span></div>
+                    </div>
+                </div>
+                <a href="register.html" class="btn btn-outline-dark rounded-pill fw-bold px-4 py-3 shadow-sm">Become a Member Today <i class="fa-solid fa-arrow-right ms-2"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="squads" class="py-5 bg-light mt-5 border-top">
+    <div class="container py-5">
+        <h2 class="section-title">Rugby For Every Age</h2>
+        <p class="section-subtitle">Find the perfect squad for your skill level and age group.</p>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-child-reaching feature-icon"></i></div>
+                    <h4 class="fw-bold mb-3 text-dark">Mini Squads</h4>
+                    <p class="text-muted line-height-lg">Perfect for beginners. We focus on the absolute basics, teamwork, building confidence, and most importantly, having fun safely.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-running feature-icon"></i></div>
+                    <h4 class="fw-bold mb-3 text-dark">Midi Squads <span class="badge bg-success ms-1 align-text-bottom" style="font-size: 0.7rem;">U15</span></h4>
+                    <p class="text-muted line-height-lg">Developing competitive edges. Coaches meticulously track skills (Passing, Tackling, Kicking) to prepare players for SRU pathway trials.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-trophy feature-icon"></i></div>
+                    <h4 class="fw-bold mb-3 text-dark">Senior Squads</h4>
+                    <p class="text-muted line-height-lg">For adults looking for competitive leagues. Benefit from high-level coaching, intense training sessions, and a great social community.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="fixtures" class="py-5 mb-5">
+    <div class="container pt-5">
+        <h2 class="section-title">Upcoming Matches</h2>
+        <p class="section-subtitle">Come down and support our teams! Entry is free for the public.</p>
+        <div class="row justify-content-center">
+            <div class="col-lg-9" id="fixturesContainer">
+                <div class="text-center text-muted py-5"><i class="fa-solid fa-spinner fa-spin fa-2x mb-3"></i><br>Loading upcoming matches from database...</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="row g-5 border-bottom border-dark pb-5 mb-4">
+            <div class="col-lg-4">
+                <h4 class="text-white fw-bold mb-4"><i class="fa-solid fa-football me-2 text-warning"></i>Simply Rugby</h4>
+                <p class="mb-4 pe-lg-4 lh-lg text-secondary">Dedicated to excellence in Scottish Rugby. We are proud to offer opportunities for playing and non-playing members alike.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-secondary fs-4"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="text-secondary fs-4"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#" class="text-secondary fs-4"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 offset-lg-1">
+                <h5 class="text-uppercase tracking-wide" style="letter-spacing: 1px;">Quick Links</h5>
+                <ul class="mt-4">
+                    <li><a href="#about"><i class="fa-solid fa-angle-right me-2 small"></i>About the Club</a></li>
+                    <li><a href="#squads"><i class="fa-solid fa-angle-right me-2 small"></i>Squad Information</a></li>
+                    <li><a href="register.html"><i class="fa-solid fa-angle-right me-2 small"></i>Membership Registration</a></li>
+                    <li><a href="login.html"><i class="fa-solid fa-angle-right me-2 small"></i>Member Login</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h5 class="text-uppercase tracking-wide" style="letter-spacing: 1px;">Contact Us</h5>
+                <ul class="text-secondary mt-4">
+                    <li class="mb-3 d-flex"><i class="fa-solid fa-location-dot mt-1 me-3 text-success"></i> <span>123 Rugby Lane,<br>Glasgow, G1 1AB, Scotland</span></li>
+                    <li class="mb-3 d-flex"><i class="fa-solid fa-phone mt-1 me-3 text-success"></i> <span>+44 141 555 0199</span></li>
+                    <li class="mb-3 d-flex"><i class="fa-solid fa-envelope mt-1 me-3 text-success"></i> <span>info@simplyrugby.co.uk</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="text-center text-secondary d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <small>&copy; 2026 Simply Rugby Club. All rights reserved.</small>
+            <small class="mt-2 mt-md-0">Fully compliant with SRU insurance and data regulations.</small>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // 🌟 后端开放 API 地址
+    const PUBLIC_API_URL = 'http://localhost:8000/public';
+
+    // 🌟 1. 动态加载真实公告
+    async function loadPublicNews() {
+        try {
+            const res = await fetch(`${PUBLIC_API_URL}/news`);
+            const resJson = await res.json();
+            if (resJson.code === 200 && resJson.data.length > 0) {
+                const container = document.getElementById('newsContainer');
+                container.innerHTML = resJson.data.map((news, index) => `
+                    <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                        <strong>${news.type}:</strong> ${news.content}
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('newsContainer').innerHTML = '<div class="carousel-item active">Welcome to Simply Rugby Club!</div>';
+            }
+        } catch (e) { console.error("Failed to load news", e); }
+    }
+
+    // 🌟 2. 动态加载真实近期比赛 (适配 fixture_match 表)
+    async function loadPublicFixtures() {
+        try {
+            const res = await fetch(`${PUBLIC_API_URL}/fixtures`);
+            const resJson = await res.json();
+
+            const container = document.getElementById('fixturesContainer');
+
+            if (resJson.code === 200 && resJson.data.length > 0) {
+                const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+                const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+                let html = resJson.data.map((match, index) => {
+                    const d = new Date(match.matchDate);
+                    const dayStr = dayNames[d.getDay()];
+                    const dateNum = d.getDate();
+                    const monthStr = monthNames[d.getMonth()];
+
+                    const theme = index % 2 === 0 ? 'danger' : 'info';
+                    const textClass = theme === 'info' ? 'text-dark' : '';
+
+                    // 把 SquadID 翻译成名字
+                    let squadDisplay = match.squadId === 1 ? 'Senior 1st XV' : (match.squadId === 2 ? 'U15 Midi Squad' : 'Squad #' + match.squadId);
+
+                    return `
+                    <div class="match-card d-flex flex-column flex-md-row mb-4">
+                        <div class="match-date-box d-flex flex-column justify-content-center">
+                            <span class="text-${theme} fw-bold text-uppercase" style="letter-spacing: 2px; font-size: 0.8rem;">${dayStr}</span>
+                            <span class="fw-black text-dark" style="font-size: 3rem; line-height: 1;">${dateNum}</span>
+                            <span class="text-muted fw-bold">${monthStr}</span>
+                        </div>
+                        <div class="p-4 flex-grow-1 d-flex flex-column justify-content-center">
+                            <span class="badge bg-${theme} ${textClass} align-self-start mb-2 rounded-pill px-3">${squadDisplay}</span>
+                            <h4 class="fw-bold text-dark mb-2">Simply Rugby <span class="text-muted mx-2">vs</span> ${match.opponentName}</h4>
+                            <p class="text-muted mb-0 fw-medium"><i class="fa-solid fa-location-dot me-2 text-primary"></i>${match.location || 'TBD'} &nbsp;|&nbsp; <i class="fa-regular fa-clock me-1 text-warning"></i>${match.kickOffTime ? match.kickOffTime.substring(0,5) : 'TBD'} Kick-off</p>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+
+                html += `<div class="text-center mt-5"><p class="text-muted fs-5">Want to view training schedules and detailed results? <br><a href="login.html" class="fw-bold text-success text-decoration-none">Log in to the member portal <i class="fa-solid fa-arrow-right ms-1"></i></a></p></div>`;
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="text-center text-muted py-5"><i class="fa-solid fa-calendar-xmark fa-3x mb-3 text-secondary"></i><h4>No Upcoming Matches</h4><p>Check back later for new fixtures.</p><a href="login.html" class="btn btn-outline-success mt-3 rounded-pill fw-bold">Go to Member Portal</a></div>';
+            }
+        } catch (e) { console.error("Failed to load fixtures", e); }
+    }
+
+
+    // 🌟 导航栏滚动变色特效
+    window.addEventListener('scroll', function() {
+        const navbar = document.getElementById('mainNav');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    window.onload = function() {
+        // 触发动态数据加载
+        loadPublicNews();
+        loadPublicFixtures();
+
+        // 🌟 核心登录状态获取
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('simplyRole') || (localStorage.getItem('roleId') ? mapRole(localStorage.getItem('roleId')) : null);
+        const username = localStorage.getItem('username');
+
+        // 🌟 精准身份映射引擎
+        function mapRole(id) {
+            if (id == 6) return 'coach';
+            if (id == 4) return 'sec_member';
+            if (id == 5) return 'sec_fixture';
+            if (id == 2) return 'member_non';
+            return 'player'; // 默认 3 为球员
+        }
+
+        const mainBtn = document.getElementById('mainPortalBtn');
+        const navLogin = document.getElementById('navLoginBtn');
+        const navJoin = document.getElementById('navJoinBtn');
+        const navLogout = document.getElementById('navLogoutBtn');
+        const navAvatarSection = document.getElementById('navUserAvatarSection');
+        const navUsernameDisplay = document.getElementById('navUsernameDisplay');
+        const avatarImg = document.getElementById('navUserAvatarImg');
+
+        if (token && role && username) {
+            // 已登录状态 UI 切换
+            if(navLogin) navLogin.classList.add('d-none');
+            if(navJoin) navJoin.classList.add('d-none');
+            if(navLogout) navLogout.classList.remove('d-none');
+            if(navAvatarSection) navAvatarSection.classList.remove('d-none');
+
+            const displayName = username.split('@')[0];
+            if(navUsernameDisplay) navUsernameDisplay.innerText = displayName;
+
+            // 🌟 头像动态变色
+            if (avatarImg) {
+                let bgColor = '1a472a'; // 默认深绿
+                if (role === 'coach') bgColor = 'dc3545';
+                else if (role === 'player') bgColor = '0d6efd';
+                else if (role === 'sec_member' || role === 'sec_fixture') bgColor = '198754';
+                else if (role === 'member_non') bgColor = '6c757d';
+                avatarImg.src = `https://ui-avatars.com/api/?name=${displayName}&background=${bgColor}&color=fff&bold=true&rounded=true`;
+            }
+
+            // 🌟 首页主按钮动态变色与文案
+            if (role === 'coach') {
+                mainBtn.innerHTML = '<i class="fa-solid fa-whistle me-2"></i>Enter Coach Dashboard';
+                mainBtn.href = 'home.html';
+                mainBtn.className = 'btn btn-danger btn-lg shadow-lg'; // 🔴 教练专属红
+            }
+            else if (role === 'player') {
+                mainBtn.innerHTML = '<i class="fa-solid fa-person-running me-2"></i>View Player Profile';
+                mainBtn.href = 'home.html';
+                mainBtn.className = 'btn btn-primary btn-lg shadow-lg'; // 🔵 球员专属蓝
+            }
+            else if (role === 'member_non') {
+                mainBtn.innerHTML = '<i class="fa-solid fa-mug-hot me-2"></i>Enter Social Club';
+                mainBtn.href = 'home.html';
+                mainBtn.className = 'btn btn-secondary btn-lg shadow-lg'; // ⚪ 社交会员专属灰
+            }
+            else {
+                mainBtn.innerHTML = '<i class="fa-solid fa-user-tie me-2"></i>Enter Secretary Portal';
+                mainBtn.href = 'home.html';
+                mainBtn.className = 'btn btn-success btn-lg shadow-lg'; // 🟢 秘书专属绿
+            }
+        } else {
+            // 游客状态 UI 切换
+            if(navLogin) navLogin.classList.remove('d-none');
+            if(navJoin) navJoin.classList.remove('d-none');
+            if(navLogout) navLogout.classList.add('d-none');
+            if(navAvatarSection) navAvatarSection.classList.add('d-none');
+
+            mainBtn.innerHTML = 'Enter Member Portal <i class="fa-solid fa-arrow-right ms-2"></i>';
+            mainBtn.href = 'login.html';
+            mainBtn.className = 'btn btn-rugby btn-lg shadow-lg'; // 🟠 默认俱乐部橙
+        }
+    };
+
+    function logout() {
+        localStorage.clear();
+        window.location.reload();
+    }
+</script>
+
+</body>
+</html>

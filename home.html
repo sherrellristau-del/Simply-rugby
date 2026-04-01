@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Simply Rugby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; display: flex; min-height: 100vh; margin: 0; }
+        .sidebar { width: 260px; background-color: #1a472a; color: white; flex-shrink: 0; padding-top: 20px; display: flex; flex-direction: column; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 15px 25px; font-weight: 500; text-decoration: none; display: block; transition: 0.3s;}
+        .sidebar .nav-link.active, .sidebar .nav-link:hover { color: #fff; background-color: rgba(255,255,255,0.1); border-left: 4px solid #e67e22; }
+        .main-content { flex-grow: 1; padding: 30px; position: relative;}
+        .demo-bar { background-color: #2c3e50; color: white; padding: 10px 30px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;}
+        .visitor-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(244, 247, 246, 0.95); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .action-btn { background-color: white; border: 1px solid #e0e0e0; color: #333; font-weight: 600; padding: 1.5rem; border-radius: 12px; display: block; text-decoration: none; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.02);}
+        .action-btn:hover { border-color: #1a472a; background-color: #f8fff9; color: #1a472a; transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.05);}
+        .action-btn i { font-size: 2rem; margin-bottom: 15px; display: block; }
+
+        /* 🌟 雷达图相关样式 */
+        .dashboard-card { background: white; border-radius: 15px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 25px; height: 100%; }
+        .stat-box { background: #f8f9fa; border-radius: 12px; padding: 15px; text-align: center; border-bottom: 3px solid #e67e22; }
+        .chart-container { position: relative; height: 350px; width: 100%; display: flex; justify-content: center; }
+    </style>
+</head>
+<body>
+<div class="sidebar d-none d-md-flex">
+    <div class="text-center mb-4 mt-3"><h4 class="fw-bold" style="letter-spacing: 0.5px;"><i class="fa-solid fa-football me-2"></i>Simply Rugby</h4></div>
+
+    <nav class="nav flex-column mb-auto" id="sidebarNav">
+        <div class="nav-group-sec-member d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Secretary Portal</div>
+            <a class="nav-link active" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="members.html"><i class="fa-solid fa-address-book me-2"></i> Member Mgt & Consents</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-sec-fixture d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Fixture Sec</div>
+            <a class="nav-link active" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-calendar-days me-2"></i> Match Management</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-coach d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Coach Portal</div>
+            <a class="nav-link active" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="my-squad.html"><i class="fa-solid fa-shield-halved me-2"></i> Manage Squads & Skills</a>
+            <a class="nav-link" href="training.html"><i class="fa-solid fa-stopwatch me-2"></i> Training Sessions</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-trophy me-2"></i> Match Management</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-player d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Player Portal</div>
+            <a class="nav-link active" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="my-squad.html"><i class="fa-solid fa-star me-2"></i> Track Skill Dev</a>
+            <a class="nav-link" href="training.html"><i class="fa-solid fa-person-running me-2"></i> Training Sessions</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-calendar-days me-2"></i> Match Schedule</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-non d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Social Member</div>
+            <a class="nav-link active" href="home.html"><i class="fa-solid fa-house me-2"></i> Welcome Page</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+    </nav>
+
+    <div class="p-3 mt-auto"><a href="login.html" class="btn btn-outline-light w-100" onclick="localStorage.clear()"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Sign Out</a></div>
+</div>
+
+<div class="main-content">
+
+    <div id="visitor-overlay" class="visitor-overlay d-none">
+        <i class="fa-solid fa-lock text-danger mb-3" style="font-size: 4rem;"></i><h2 class="fw-bold text-dark">Unauthenticated</h2>
+        <p>Please return to the public portal or Login.</p><a href="index.html" class="btn btn-success btn-lg mt-3" style="background-color: #1a472a;">Back to Home</a>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-0" id="pageTitle">Dashboard</h2>
+            <p class="text-muted mb-0" id="pageSubtitle">System overview.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+            <div class="text-end">
+                <h5 class="fw-bold text-success mb-0" id="welcomeUser">Welcome</h5>
+                <small class="text-muted fw-bold" id="currentDate">Date</small>
+            </div>
+
+            <button class="btn btn-light position-relative shadow-sm border" type="button" data-bs-toggle="offcanvas" data-bs-target="#notificationCenter">
+                <i class="fa-solid fa-bell fs-5 text-secondary"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notifBadge">
+                    0
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <div id="dash-sec-member" class="d-none">
+        <h5 class="fw-bold mb-3 text-dark">Quick Actions</h5>
+        <div class="row g-3">
+            <div class="col-md-4"><a href="members.html" class="action-btn text-center"><i class="fa-solid fa-user-plus text-primary"></i> Register New Member</a></div>
+            <div class="col-md-4"><a href="members.html" class="action-btn text-center"><i class="fa-solid fa-file-signature text-warning"></i> Audit SRU Consents</a></div>
+        </div>
+    </div>
+
+    <div id="dash-sec-fixture" class="d-none">
+        <h5 class="fw-bold mb-3 text-dark">Fixture Operations</h5>
+        <div class="row g-3">
+            <div class="col-md-4"><a href="fixtures.html" class="action-btn text-center"><i class="fa-solid fa-calendar-plus text-success"></i> Schedule Match</a></div>
+            <div class="col-md-4"><a href="fixtures.html" class="action-btn text-center"><i class="fa-solid fa-file-invoice text-danger"></i> Enter Official Scores</a></div>
+        </div>
+    </div>
+
+    <div id="dash-coach" class="d-none">
+        <h5 class="fw-bold mb-3 text-dark">Coach Operations</h5>
+        <div class="row g-3">
+            <div class="col-md-4"><a href="my-squad.html" class="action-btn text-center"><i class="fa-solid fa-clipboard-check text-warning"></i> Assess Player Skills</a></div>
+            <div class="col-md-4"><a href="training.html" class="action-btn text-center"><i class="fa-solid fa-person-chalkboard text-info"></i> Record Attendance</a></div>
+            <div class="col-md-4"><a href="fixtures.html" class="action-btn text-center"><i class="fa-solid fa-chart-pie text-danger"></i> Log Match Stats</a></div>
+        </div>
+    </div>
+
+    <div id="dash-player" class="d-none">
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card p-4 border-success border-start border-4 bg-white shadow-sm h-100">
+                    <h5 class="text-success fw-bold"><i class="fa-solid fa-shield-check me-2"></i>SRU Status</h5>
+                    <p class="text-muted mb-0">Your SRU Insurance and Consent Forms are up to date for the current season.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-4 border-warning border-start border-4 bg-white shadow-sm h-100">
+                    <h5 class="text-warning text-dark fw-bold"><i class="fa-solid fa-clock me-2"></i>Next Training</h5>
+                    <p class="text-dark fw-bold mb-0">Check Schedule</p>
+                    <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> Go to Training Sessions tab</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="dashboard-card">
+                    <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fa-solid fa-chart-radar me-2 text-primary"></i>Skill Radar</h5>
+                    <div class="chart-container">
+                        <canvas id="skillRadarChart"></canvas>
+                    </div>
+                    <div id="noDataMsg" class="alert alert-warning text-center mt-3 d-none">
+                        <i class="fa-solid fa-circle-info me-2"></i>Your coach hasn't assessed you yet.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="dashboard-card">
+                    <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fa-solid fa-comment-dots me-2 text-success"></i>Coach Comments</h5>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="stat-box" style="border-color: #3498db;">
+                                <h6 class="fw-bold text-muted mb-2">PASSING</h6>
+                                <p id="txtPassing" class="mb-0 fst-italic">"Waiting for assessment..."</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stat-box" style="border-color: #e74c3c;">
+                                <h6 class="fw-bold text-muted mb-2">TACKLING</h6>
+                                <p id="txtTackling" class="mb-0 fst-italic">"Waiting for assessment..."</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stat-box" style="border-color: #f1c40f;">
+                                <h6 class="fw-bold text-muted mb-2">KICKING</h6>
+                                <p id="txtKicking" class="mb-0 fst-italic">"Waiting for assessment..."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dash-non" class="d-none">
+        <div class="card p-5 text-center bg-white border-0 shadow-sm rounded-4 mt-4">
+            <i class="fa-solid fa-mug-hot fs-1 text-muted mb-4"></i>
+            <h3 class="fw-bold text-dark">Welcome to the Club House!</h3>
+            <p class="text-muted fs-5">As a non-playing social member, you don't have active squads, but you're a vital part of our community.</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="notificationCenter">
+    <div class="offcanvas-header bg-dark text-white">
+        <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-bell me-2"></i>Notifications</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body bg-light" id="notifBody">
+        <div class="text-center text-muted mt-5"><i class="fa-solid fa-spinner fa-spin fa-2x"></i></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const BASE_URL = 'http://localhost:8000';
+    let myRadarChart = null;
+
+    // 获取当前真实角色
+    let currentRole = localStorage.getItem('roleId') ? mapRoleIdToStr(localStorage.getItem('roleId')) : (localStorage.getItem('simplyRole') || 'guest');
+
+    function mapRoleIdToStr(id) {
+        if (id == 6) return 'coach';
+        if (id == 4) return 'sec_member';
+        if (id == 5) return 'sec_fixture';
+        if (id == 3) return 'player';
+        if (id == 2) return 'member_non';
+        return 'guest';
+    }
+
+    // 设置当天日期
+    document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-GB', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+    // 🌟 球员雷达图专属请求逻辑
+    async function fetchWithAuth(url, options = {}) {
+        const token = localStorage.getItem('token');
+        const headers = { 'Content-Type': 'application/json', ...options.headers };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const response = await fetch(url, { ...options, headers });
+        return response.json();
+    }
+
+    async function loadPlayerRadarData() {
+        const memberId = localStorage.getItem('memberId');
+
+        if (myRadarChart != null) myRadarChart.destroy();
+
+        if (!memberId || memberId === 'null') {
+            document.getElementById('noDataMsg').innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>Account not linked to a player profile yet.';
+            document.getElementById('noDataMsg').classList.remove('d-none');
+            return;
+        }
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/assessment/latest?memberId=${memberId}`);
+            if (res.code === 200 && res.data) {
+                document.getElementById('noDataMsg').classList.add('d-none');
+                renderComments(res.data);
+                renderRadarChart(res.data);
+            } else {
+                document.getElementById('noDataMsg').classList.remove('d-none');
+            }
+        } catch (e) { console.error("Failed to load radar data:", e); }
+    }
+
+    function renderComments(data) {
+        if(data.p_comment) document.getElementById('txtPassing').innerText = `"${data.p_comment}"`;
+        if(data.t_comment) document.getElementById('txtTackling').innerText = `"${data.t_comment}"`;
+        if(data.k_comment) document.getElementById('txtKicking').innerText = `"${data.k_comment}"`;
+    }
+
+    function renderRadarChart(data) {
+        const passingAvg = ((data.p_std||0) + (data.p_spn||0) + (data.p_pop||0)) / 3;
+        const tacklingAvg = ((data.t_frt||0) + (data.t_rer||0) + (data.t_sid||0) + (data.t_scr||0)) / 4;
+        const kickingAvg = ((data.k_drp||0) + (data.k_pnt||0) + (data.k_grb||0) + (data.k_gol||0)) / 4;
+
+        const ctx = document.getElementById('skillRadarChart').getContext('2d');
+        myRadarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Passing', 'Tackling', 'Kicking'],
+                datasets: [{
+                    label: 'My Skill Level',
+                    data: [passingAvg.toFixed(1), tacklingAvg.toFixed(1), kickingAvg.toFixed(1)],
+                    backgroundColor: 'rgba(230, 126, 34, 0.4)',
+                    borderColor: 'rgba(230, 126, 34, 1)',
+                    pointBackgroundColor: '#1a472a',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#1a472a',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 14, weight: 'bold' }, color: '#2c3e50' },
+                        ticks: { min: 0, max: 5, stepSize: 1, display: false }
+                    }
+                },
+                plugins: { legend: { position: 'bottom' } },
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    // 🌟 通知模块：真实数据库版
+    async function loadNotifications() {
+        const username = localStorage.getItem('username'); // 获取当前登录邮箱
+        if (!username) return;
+
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`http://localhost:8000/notification/my?username=${username}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const resJson = await res.json();
+
+            if (resJson.code === 200) {
+                const notices = resJson.data;
+
+                // 1. 精准计算小红点：只统计 isRead == 0 的未读消息
+                const unreadCount = notices.filter(n => n.isRead === 0).length;
+                const badge = document.getElementById('notifBadge');
+                badge.innerText = unreadCount;
+                if (unreadCount === 0) {
+                    badge.classList.add('d-none');
+                } else {
+                    badge.classList.remove('d-none');
+                }
+
+                // 2. 渲染真实通知列表
+                const body = document.getElementById('notifBody');
+                if (notices.length === 0) {
+                    body.innerHTML = '<div class="text-center text-muted mt-5"><i class="fa-solid fa-inbox fa-3x mb-3 text-secondary"></i><p>No notifications yet.</p></div>';
+                    return;
+                }
+
+                body.innerHTML = notices.map(n => {
+                    // 如果是未读，边框亮色且加粗；如果是已读，变灰
+                    const borderClass = n.isRead === 0 ? 'border-primary border-4' : 'border-secondary opacity-75';
+                    const textClass = n.isRead === 0 ? 'text-dark fw-bold' : 'text-muted';
+                    const newBadge = n.isRead === 0 ? '<span class="badge bg-danger ms-2" style="font-size: 0.6rem;">New</span>' : '';
+
+                    return `
+                    <div class="card border-0 shadow-sm mb-3 border-start ${borderClass}" onclick="markAsRead(${n.notificationId}, this)" style="cursor: pointer; transition: 0.2s;">
+                        <div class="card-body py-2 px-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-primary" style="font-size: 0.85rem;">${n.title} ${newBadge}</span>
+                                <small class="text-muted" style="font-size: 0.7rem;">${n.publishTime}</small>
+                            </div>
+                            <p class="mb-0 small ${textClass}">${n.content}</p>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+        } catch (e) {
+            console.error("Failed to load DB notifications", e);
+        }
+    }
+
+    // 🌟 点击通知触发“标记已读”
+    async function markAsRead(id, element) {
+        // 如果已经是已读样式，就不重复请求了
+        if(element.classList.contains('opacity-75')) return;
+
+        try {
+            const token = localStorage.getItem('token');
+            await fetch(`http://localhost:8000/notification/markAsRead?notificationId=${id}`, {
+                method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
+            });
+            // 前端 UI 立刻变灰，体验无缝！
+            element.classList.remove('border-primary', 'border-4');
+            element.classList.add('border-secondary', 'opacity-75');
+            element.querySelector('.text-dark').classList.replace('text-dark', 'text-muted');
+            element.querySelector('.fw-bold').classList.remove('fw-bold');
+            const newBadge = element.querySelector('.bg-danger');
+            if(newBadge) newBadge.remove();
+
+            // 小红点数字减 1
+            const badge = document.getElementById('notifBadge');
+            let currentCount = parseInt(badge.innerText) - 1;
+            badge.innerText = currentCount;
+            if(currentCount <= 0) badge.classList.add('d-none');
+
+        } catch(e) { console.error("Mark read failed"); }
+    }
+
+    // 界面显示与路由控制
+    function applyRoleUI() {
+        // 先把所有人隐藏
+        document.querySelectorAll('[class^="nav-group-"], [id^="dash-"]').forEach(el => el.classList.add('d-none'));
+        document.getElementById('visitor-overlay').classList.add('d-none');
+
+        if(currentRole === 'guest') {
+            document.getElementById('visitor-overlay').classList.remove('d-none');
+            return;
+        }
+
+        let uiGroup = currentRole;
+        if(currentRole === 'sec_member') uiGroup = 'sec-member';
+        if(currentRole === 'sec_fixture') uiGroup = 'sec-fixture';
+        if(currentRole === 'member_non') uiGroup = 'non';
+
+        // 显示对应的侧边栏和工作台
+        document.querySelector(`.nav-group-${uiGroup}`)?.classList.remove('d-none');
+        document.getElementById(`dash-${uiGroup}`)?.classList.remove('d-none');
+
+        const titles = {
+            'sec_member': ['Membership Secretary', 'Manage registrations and consents.', 'Hello, Secretary'],
+            'sec_fixture': ['Fixture Secretary', 'Manage club match schedules.', 'Hello, Secretary'],
+            'coach': ['Coach Portal', 'Manage your squad and track performance.', 'Welcome back, Coach'],
+            'player': ['Player Profile', 'Track your skills and schedule.', 'Hi, Player'],
+            'member_non': ['Social Member', 'Welcome to Simply Rugby.', 'Hello, Member']
+        };
+
+        const realName = localStorage.getItem('username') || titles[currentRole][2];
+
+        if(titles[currentRole]) {
+            document.getElementById('pageTitle').innerText = titles[currentRole][0];
+            document.getElementById('pageSubtitle').innerText = titles[currentRole][1];
+            document.getElementById('welcomeUser').innerText = "Welcome, " + (localStorage.getItem('username') ? localStorage.getItem('username').split('@')[0] : 'User');
+        }
+
+        // 🌟 核心：同时加载雷达图和通知！
+        if (currentRole === 'player') {
+            loadPlayerRadarData();
+        }
+        loadNotifications(); // 加载通知
+    }
+
+    function switchRole(role) {
+        currentRole = role;
+        localStorage.setItem('simplyRole', role);
+        applyRoleUI();
+    }
+
+    window.onload = applyRoleUI;
+</script>
+</body>
+</html>

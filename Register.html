@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Simply Rugby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(rgba(26, 71, 42, 0.7), rgba(10, 20, 15, 0.9)), url('https://images.unsplash.com/photo-1598885511440-218a568ceea1?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed; background-size: cover; font-family: 'Montserrat', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0; }
+        .register-card { width: 100%; max-width: 580px; padding: 2.5rem; border-radius: 1.25rem; box-shadow: 0 25px 50px rgba(0,0,0,0.5); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .btn-rugby { background-color: #e67e22; color: white; font-weight: 600; border: none; padding: 0.85rem; transition: 0.3s; }
+        .btn-rugby:hover { background-color: #d67118; color: white; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+<div class="register-card">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold" style="color: #1a472a;">Simply Rugby</h2>
+        <p class="text-dark fw-medium">Register for SRU Insurance & Access</p>
+    </div>
+
+    <form id="registerForm">
+        <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label fw-bold">First Name</label><input type="text" id="regFirstName" class="form-control" required></div>
+            <div class="col-sm-6"><label class="form-label fw-bold">Last Name</label><input type="text" id="regLastName" class="form-control" required></div>
+
+            <div class="col-12"><label class="form-label fw-bold">Email Address</label><input type="email" id="regEmail" class="form-control" required></div>
+
+            <div class="col-sm-6"><label class="form-label fw-bold">SRU Number</label><input type="text" id="regSru" class="form-control" placeholder="SRU-XXXXXX" required></div>
+            <div class="col-sm-6"><label class="form-label fw-bold">Date of Birth</label><input type="date" id="regDob" class="form-control" required></div>
+
+            <div class="col-sm-6"><label class="form-label fw-bold">Password</label><input type="password" id="regPassword" class="form-control" required minlength="6"></div>
+            <div class="col-sm-6"><label class="form-label fw-bold">Confirm Password</label><input type="password" id="regConfirm" class="form-control" required></div>
+        </div>
+        <div class="form-check mb-4 mt-3">
+            <input class="form-check-input" type="checkbox" id="terms" required>
+            <label class="form-check-label text-dark" for="terms"><small>I agree to SRU Insurance Policies</small></label>
+        </div>
+
+        <button id="submitBtn" class="w-100 btn btn-rugby btn-lg" type="submit">Submit Registration</button>
+
+        <div class="text-center mt-4">
+            <a href="login.html" class="text-decoration-none fw-bold" style="color: #1a472a;">&larr; Back to Login</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+        const btn = document.getElementById('submitBtn');
+
+        // 🌟 修改 3: 抓取新增的字段和缺失的 sruNumber
+        const sruNumber = document.getElementById('regSru').value;
+        const firstName = document.getElementById('regFirstName').value;
+        const lastName = document.getElementById('regLastName').value;
+        const dob = document.getElementById('regDob').value;
+
+        if (password !== confirm) {
+            alert("Passwords do not match! (两次密码输入不一致)");
+            return;
+        }
+
+        btn.innerHTML = 'Processing...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('http://localhost:8000/user/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: email,
+                    password: password,
+                    sruNumber: sruNumber,
+                    // 🌟 修改 4: 把个人信息全部打包发给后端
+                    firstName: firstName,
+                    lastName: lastName,
+                    dob: dob
+                })
+            });
+
+            const resJson = await response.json();
+
+            if (resJson.code === 200) {
+                alert("Registration submitted! \n(注册成功，请使用邮箱登录)");
+                window.location.href = 'login.html';
+            } else {
+                // 🌟 升级：防 undefined 报错处理
+                const errorMsg = resJson.msg || resJson.error || resJson.message || "未知系统错误！";
+                alert("注册失败: " + errorMsg);
+            }
+        } catch (err) {
+            alert("Network Error! Please check server.");
+        } finally {
+            btn.innerHTML = 'Submit Registration';
+            btn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

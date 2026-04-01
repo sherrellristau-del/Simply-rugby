@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Squads - Simply Rugby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; display: flex; min-height: 100vh; margin: 0; }
+        .sidebar { width: 260px; background-color: #1a472a; color: white; flex-shrink: 0; padding-top: 20px; display: flex; flex-direction: column; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 15px 25px; font-weight: 500; text-decoration: none; display: block; transition: 0.3s;}
+        .sidebar .nav-link.active { color: #fff; background-color: rgba(255,255,255,0.1); border-left: 4px solid #e67e22; }
+        .main-content { flex-grow: 1; padding: 30px; position: relative;}
+        .player-card { background: white; border-radius: 12px; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s; height: 100%; display: flex; flex-direction: column; }
+        .card-header-custom { background-color: #f8f9fa; border-bottom: 1px solid #eee; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-rugby { background-color: #e67e22; color: white; font-weight: 600; border: none; }
+        .skill-table th, .skill-table td { vertical-align: middle; }
+        .skill-table .radio-cell { text-align: center; width: 50px; }
+        .skill-table .comment-cell { min-width: 250px; vertical-align: top; padding: 0 !important; }
+        .skill-table .comment-cell textarea { border: none; border-radius: 0; padding: 15px; resize: none; background-color: transparent; }
+        .skill-table .comment-cell textarea:focus { box-shadow: inset 0 0 0 2px #e67e22; background-color: #fff; }
+    </style>
+</head>
+<body>
+<div class="sidebar d-none d-md-flex">
+    <div class="text-center mb-4 mt-3"><h4 class="fw-bold" style="letter-spacing: 0.5px;"><i class="fa-solid fa-football me-2"></i>Simply Rugby</h4></div>
+    <nav class="nav flex-column mb-auto" id="sidebarNav">
+
+        <div class="nav-group-sec-member d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Secretary Portal</div>
+            <a class="nav-link" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="members.html"><i class="fa-solid fa-address-book me-2"></i> Member Mgt & Consents</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-sec-fixture d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Fixture Sec</div>
+            <a class="nav-link" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-calendar-days me-2"></i> Match Management</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-coach d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Coach Portal</div>
+            <a class="nav-link" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link active" href="my-squad.html"><i class="fa-solid fa-shield-halved me-2"></i> Manage Squads & Skills</a>
+            <a class="nav-link" href="training.html"><i class="fa-solid fa-stopwatch me-2"></i> Training Sessions</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-trophy me-2"></i> Match Management</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+        <div class="nav-group-player d-none">
+            <div class="px-4 py-2 text-uppercase text-white-50" style="font-size: 0.75rem; font-weight: bold;">Player Portal</div>
+            <a class="nav-link" href="home.html"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+            <a class="nav-link active" href="my-squad.html"><i class="fa-solid fa-star me-2"></i> Track Skill Dev</a>
+            <a class="nav-link" href="training.html"><i class="fa-solid fa-person-running me-2"></i> Training Sessions</a>
+            <a class="nav-link" href="fixtures.html"><i class="fa-solid fa-calendar-days me-2"></i> Match Schedule</a>
+            <a class="nav-link" href="profile-settings.html"><i class="fa-solid fa-user-gear me-2"></i> Profile Settings</a>
+        </div>
+
+    </nav>
+    <div class="p-3 mt-auto"><button onclick="logout()" class="btn btn-outline-light w-100"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Sign Out</button></div>
+</div>
+
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const currentPath = window.location.pathname.split('/').pop() || 'home.html';
+        document.querySelectorAll('#sidebarNav .nav-link').forEach(link => {
+            if(link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    });
+</script>
+
+<div class="main-content">
+
+    <div class="card p-4 border-0 shadow-sm mb-4 bg-white rounded-3">
+        <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
+            <div>
+                <h5 class="fw-bold text-dark mb-2">Select Active Team:</h5>
+                <select class="form-select border-success fw-bold text-dark" style="width: 320px;" id="squadSelector" onchange="loadSquadData()"></select>
+            </div>
+        </div>
+        <div id="squadInfoPanel" class="bg-light p-3 rounded border d-none">
+            <h3 class="fw-bold mb-1 text-dark" id="dispSqName">Squad Name</h3>
+            <span class="badge bg-secondary mb-2" id="dispSqCat">Category</span>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0 text-dark" id="rosterTitle">Team Roster</h4>
+        <button class="btn btn-rugby coach-only" onclick="playerModal.show()"><i class="fa-solid fa-user-plus"></i> Assign Player</button>
+    </div>
+    <div class="row g-4" id="squadGrid"></div>
+</div>
+
+<div class="modal fade" id="playerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="playerForm">
+                <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Assign Player</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <div class="mb-3"><label class="form-label">Full Name</label><input type="text" class="form-control" name="fullName" required></div>
+                    <div class="mb-3"><label class="form-label">SRU Number</label><input type="text" class="form-control" name="sruNumber" required></div>
+                    <div class="mb-3"><label class="form-label">Category</label><select class="form-select" name="category"><option value="Junior Player">Junior Player</option><option value="Senior Player">Senior Player</option></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-rugby">Save Player</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deletePlayerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold">Confirm Removal</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="alert alert-warning border-0 mb-0">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    Are you sure you want to remove <strong id="delPlayerName" class="text-danger"></strong>?
+                    <br><small class="text-muted mt-2 d-block">This will permanently delete the player and all associated skill assessments.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="delMemberId">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger fw-bold" onclick="executeDelete()">Yes, Remove</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="skillModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <form id="skillForm">
+                <input type="hidden" id="assessMemberId" name="memberId">
+
+                <div class="modal-header bg-dark text-white"><h5 class="fw-bold">Player Skill Profile</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4 bg-light">
+                    <div class="row mb-4 px-2">
+                        <div class="col-md-6 d-flex align-items-center"><label class="fw-bold me-3">Name</label><input type="text" class="form-control fw-bold border-dark" id="skPlayerName" readonly style="border-top: none; border-left: none; border-right: none; background: transparent; border-radius: 0;"></div>
+                        <div class="col-md-6 d-flex align-items-center"><label class="fw-bold me-3">Squad</label><input type="text" class="form-control fw-bold border-dark" id="skSquadName" readonly style="border-top: none; border-left: none; border-right: none; background: transparent; border-radius: 0;"></div>
+                    </div>
+
+                    <table class="table table-bordered bg-white shadow-sm skill-table">
+                        <thead class="table-secondary text-center border-dark">
+                        <tr><th rowspan="2" class="align-middle fw-bold border-dark">Category</th><th rowspan="2" class="align-middle fw-bold border-dark">Skill</th><th colspan="5" class="border-dark">Skill level</th><th rowspan="2" class="align-middle fw-bold border-dark" style="width: 35%;">Comments</th></tr>
+                        <tr><th class="border-dark">1</th><th class="border-dark">2</th><th class="border-dark">3</th><th class="border-dark">4</th><th class="border-dark">5</th></tr>
+                        </thead>
+                        <tbody class="border-dark">
+                        <tr>
+                            <td rowspan="3" class="fw-bold text-center border-dark bg-light">Passing</td>
+                            <td class="border-dark">Standard</td>
+                            <td class="radio-cell"><input type="radio" name="p_std" value="1"></td><td class="radio-cell"><input type="radio" name="p_std" value="2"></td><td class="radio-cell"><input type="radio" name="p_std" value="3" checked></td><td class="radio-cell"><input type="radio" name="p_std" value="4"></td><td class="radio-cell"><input type="radio" name="p_std" value="5"></td>
+                            <td rowspan="3" class="comment-cell border-dark"><textarea name="p_comment" class="form-control h-100" rows="4" placeholder="Passing comments..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Spin</td>
+                            <td class="radio-cell"><input type="radio" name="p_spn" value="1"></td><td class="radio-cell"><input type="radio" name="p_spn" value="2"></td><td class="radio-cell"><input type="radio" name="p_spn" value="3"></td><td class="radio-cell"><input type="radio" name="p_spn" value="4"></td><td class="radio-cell"><input type="radio" name="p_spn" value="5"></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Pop</td>
+                            <td class="radio-cell"><input type="radio" name="p_pop" value="1"></td><td class="radio-cell"><input type="radio" name="p_pop" value="2"></td><td class="radio-cell"><input type="radio" name="p_pop" value="3"></td><td class="radio-cell"><input type="radio" name="p_pop" value="4"></td><td class="radio-cell"><input type="radio" name="p_pop" value="5"></td>
+                        </tr>
+
+                        <tr>
+                            <td rowspan="4" class="fw-bold text-center border-dark bg-light">Tackling</td>
+                            <td class="border-dark">Front</td>
+                            <td class="radio-cell"><input type="radio" name="t_frt" value="1"></td><td class="radio-cell"><input type="radio" name="t_frt" value="2"></td><td class="radio-cell"><input type="radio" name="t_frt" value="3" checked></td><td class="radio-cell"><input type="radio" name="t_frt" value="4"></td><td class="radio-cell"><input type="radio" name="t_frt" value="5"></td>
+                            <td rowspan="4" class="comment-cell border-dark"><textarea name="t_comment" class="form-control h-100" rows="6" placeholder="Tackling comments..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Rear</td>
+                            <td class="radio-cell"><input type="radio" name="t_rer" value="1"></td><td class="radio-cell"><input type="radio" name="t_rer" value="2"></td><td class="radio-cell"><input type="radio" name="t_rer" value="3"></td><td class="radio-cell"><input type="radio" name="t_rer" value="4"></td><td class="radio-cell"><input type="radio" name="t_rer" value="5"></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Side</td>
+                            <td class="radio-cell"><input type="radio" name="t_sid" value="1"></td><td class="radio-cell"><input type="radio" name="t_sid" value="2"></td><td class="radio-cell"><input type="radio" name="t_sid" value="3"></td><td class="radio-cell"><input type="radio" name="t_sid" value="4"></td><td class="radio-cell"><input type="radio" name="t_sid" value="5"></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Scrabble</td>
+                            <td class="radio-cell"><input type="radio" name="t_scr" value="1"></td><td class="radio-cell"><input type="radio" name="t_scr" value="2"></td><td class="radio-cell"><input type="radio" name="t_scr" value="3"></td><td class="radio-cell"><input type="radio" name="t_scr" value="4"></td><td class="radio-cell"><input type="radio" name="t_scr" value="5"></td>
+                        </tr>
+
+                        <tr>
+                            <td rowspan="4" class="fw-bold text-center border-dark bg-light">Kicking</td>
+                            <td class="border-dark">Drop</td>
+                            <td class="radio-cell"><input type="radio" name="k_drp" value="1"></td><td class="radio-cell"><input type="radio" name="k_drp" value="2"></td><td class="radio-cell"><input type="radio" name="k_drp" value="3" checked></td><td class="radio-cell"><input type="radio" name="k_drp" value="4"></td><td class="radio-cell"><input type="radio" name="k_drp" value="5"></td>
+                            <td rowspan="4" class="comment-cell border-dark"><textarea name="k_comment" class="form-control h-100" rows="6" placeholder="Kicking comments..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Punt</td>
+                            <td class="radio-cell"><input type="radio" name="k_pnt" value="1"></td><td class="radio-cell"><input type="radio" name="k_pnt" value="2"></td><td class="radio-cell"><input type="radio" name="k_pnt" value="3"></td><td class="radio-cell"><input type="radio" name="k_pnt" value="4"></td><td class="radio-cell"><input type="radio" name="k_pnt" value="5"></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Grubber</td>
+                            <td class="radio-cell"><input type="radio" name="k_grb" value="1"></td><td class="radio-cell"><input type="radio" name="k_grb" value="2"></td><td class="radio-cell"><input type="radio" name="k_grb" value="3"></td><td class="radio-cell"><input type="radio" name="k_grb" value="4"></td><td class="radio-cell"><input type="radio" name="k_grb" value="5"></td>
+                        </tr>
+                        <tr>
+                            <td class="border-dark">Goal</td>
+                            <td class="radio-cell"><input type="radio" name="k_gol" value="1"></td><td class="radio-cell"><input type="radio" name="k_gol" value="2"></td><td class="radio-cell"><input type="radio" name="k_gol" value="3"></td><td class="radio-cell"><input type="radio" name="k_gol" value="4"></td><td class="radio-cell"><input type="radio" name="k_gol" value="5"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn btn-success px-5 fw-bold">Save Profile to DB</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="positionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-chess-board me-2"></i>Tactical Board: Assign Positions</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <input type="hidden" id="posMemberId">
+                <div class="mb-3 text-center">
+                    <h5 class="fw-bold text-dark" id="posPlayerName">Player Name</h5>
+                    <span class="badge bg-secondary">Select all capable positions</span>
+                </div>
+
+                <div class="card border-0 shadow-sm p-3">
+                    <h6 class="fw-bold text-muted border-bottom pb-2 mb-3">Forwards (前锋)</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Prop" id="pos_prop"><label class="form-check-label small" for="pos_prop">Prop</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Hooker" id="pos_hooker"><label class="form-check-label small" for="pos_hooker">Hooker</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Lock" id="pos_lock"><label class="form-check-label small" for="pos_lock">Back-row</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Flanker" id="pos_flanker"><label class="form-check-label small" for="pos_flanker">Flanker</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Number 8" id="pos_num8"><label class="form-check-label small" for="pos_num8">2nd row</label></div></div>
+                    </div>
+
+                    <h6 class="fw-bold text-muted border-bottom pb-2 mb-3 mt-2">Backs (后卫)</h6>
+                    <div class="row g-2">
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Scrum-half" id="pos_scrum"><label class="form-check-label small" for="pos_scrum">Scrum-half</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Fly-half" id="pos_fly"><label class="form-check-label small" for="pos_fly">Fly-half</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Center" id="pos_center"><label class="form-check-label small" for="pos_center">Centre</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Wing" id="pos_wing"><label class="form-check-label small" for="pos_wing">Wing</label></div></div>
+                        <div class="col-4"><div class="form-check"><input class="form-check-input pos-cb" type="checkbox" value="Fullback" id="pos_full"><label class="form-check-label small" for="pos_full">Fullback</label></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-danger w-100 fw-bold" onclick="savePlayerPositions()">Save Positions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const BASE_URL = 'http://localhost:8000';
+    let dbSquads = [];
+    let dbPlayers = [];
+
+    const playerModal = new bootstrap.Modal(document.getElementById('playerModal'));
+    const skillModal = new bootstrap.Modal(document.getElementById('skillModal'));
+    const deletePlayerModal = new bootstrap.Modal(document.getElementById('deletePlayerModal'));
+    const positionModal = new bootstrap.Modal(document.getElementById('positionModal')); // 🌟 注册新弹窗
+
+    function getRealRole() {
+        const simRole = localStorage.getItem('simplyRole');
+        if (simRole && simRole !== 'guest' && !localStorage.getItem('token')) {
+            return simRole;
+        }
+        const roleId = localStorage.getItem('roleId');
+        if (roleId) {
+            if (roleId == 6) return 'coach';
+            if (roleId == 4) return 'sec_member';
+            if (roleId == 5) return 'sec_fixture';
+            if (roleId == 3) return 'player';
+            if (roleId == 2) return 'member_non';
+        }
+        return 'coach';
+    }
+
+    let currentRole = getRealRole();
+
+    async function fetchWithAuth(url, options = {}) {
+        const token = localStorage.getItem('token');
+        const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers
+        };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const response = await fetch(url, { ...options, headers });
+        return response.json();
+    }
+
+    async function initPage() {
+        applyRoleUI();
+        if(currentRole === 'guest') return;
+        await initBackendData();
+    }
+
+    function applyRoleUI() {
+        document.querySelectorAll('[class^="nav-group-"]').forEach(el => el.classList.add('d-none'));
+        document.getElementById('visitor-overlay')?.classList.add('d-none');
+        if(currentRole !== 'coach' && currentRole !== 'player') {
+            document.getElementById('visitor-overlay')?.classList.remove('d-none');
+            return;
+        }
+        document.querySelector(`.nav-group-${currentRole}`)?.classList.remove('d-none');
+        if (currentRole === 'coach') {
+            document.querySelectorAll('.coach-only').forEach(el => el.classList.remove('d-none'));
+        } else {
+            document.querySelectorAll('.coach-only').forEach(el => el.classList.add('d-none'));
+        }
+    }
+
+    async function initBackendData() {
+        try {
+            let url = `${BASE_URL}/squad/list`;
+
+            if (currentRole === 'coach') {
+                const username = localStorage.getItem('username');
+                const profileRes = await fetchWithAuth(`${BASE_URL}/profile/me?username=${username}`);
+                if (profileRes.code === 200 && profileRes.data && profileRes.data.coachId) {
+                    url = `${BASE_URL}/squad/mySquads?coachId=${profileRes.data.coachId}`;
+                } else {
+                    showNoSquadsUI(); return;
+                }
+            } else if (currentRole === 'player') {
+                const memberId = localStorage.getItem('memberId');
+                url = `${BASE_URL}/squad/playerSquad?memberId=${memberId}`;
+            }
+
+            const res = await fetchWithAuth(url);
+            if (res.code === 200) {
+                dbSquads = res.data;
+                refreshSquadDropdown();
+
+                if(dbSquads.length > 0) {
+                    loadSquadData();
+                } else {
+                    showNoSquadsUI();
+                }
+            }
+        } catch (e) { console.error("初始化失败，请确认后端已启动！", e); }
+    }
+
+    function showNoSquadsUI() {
+        document.getElementById('squadSelector').innerHTML = '<option>No Squads Available</option>';
+        document.getElementById('squadInfoPanel').innerHTML = '<h5 class="text-danger fw-bold"><i class="fa-solid fa-lock"></i> Access Restricted</h5><p class="mb-0 text-muted">You have not been assigned to any squads yet. Please contact the Membership Secretary.</p>';
+        document.getElementById('squadInfoPanel').classList.remove('d-none');
+        document.getElementById('squadGrid').innerHTML = '';
+    }
+
+    function refreshSquadDropdown() {
+        const selector = document.getElementById('squadSelector');
+        selector.innerHTML = dbSquads.map(sq => `<option value="${sq.squadId}">${sq.squadName}</option>`).join('');
+    }
+
+    async function loadSquadData() {
+        const sqId = document.getElementById('squadSelector').value;
+        if(!sqId) return;
+        const squad = dbSquads.find(s => s.squadId == sqId);
+
+        document.getElementById('dispSqName').innerText = squad.squadName;
+        document.getElementById('squadInfoPanel').classList.remove('d-none');
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/member/listBySquad?squadId=${sqId}`);
+            if (res.code === 200) {
+                dbPlayers = res.data;
+                renderPlayers();
+            }
+        } catch (e) { console.error("加载球员失败", e); }
+    }
+
+    // 🌟 核心：更新球员卡片的按钮组，加入战术板按钮
+    function renderPlayers() {
+        const grid = document.getElementById('squadGrid');
+        grid.innerHTML = dbPlayers.map(p => `
+                <div class="col-xl-4 col-md-6">
+                    <div class="player-card">
+                        <div class="card-header-custom"><h5 class="fw-bold mb-0">${p.fullName}</h5><span class="badge bg-success">${p.category}</span></div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="mb-3"><span class="text-muted">SRU:</span> <strong>${p.sruNumber}</strong></div>
+
+                            <div class="mt-auto d-flex flex-column gap-2">
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-warning btn-sm w-50 fw-bold coach-only" onclick="openSkillModal(${p.memberId}, '${p.fullName}')">
+                                        <i class="fa-solid fa-clipboard-list"></i> Assess
+                                    </button>
+                                    <button class="btn btn-danger btn-sm w-50 fw-bold coach-only" onclick="openPositionModal(${p.memberId}, '${p.fullName}')">
+                                        <i class="fa-solid fa-chess-board"></i> Roles
+                                    </button>
+                                </div>
+                                <button class="btn btn-outline-secondary btn-sm w-100 fw-bold coach-only" onclick="confirmDelete(${p.memberId}, '${p.fullName}')">
+                                    <i class="fa-solid fa-trash"></i> Remove Player
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        applyRoleUI();
+    }
+
+    function confirmDelete(memberId, fullName) {
+        document.getElementById('delMemberId').value = memberId;
+        document.getElementById('delPlayerName').innerText = fullName;
+        deletePlayerModal.show();
+    }
+
+    async function executeDelete() {
+        const memberId = document.getElementById('delMemberId').value;
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/member/delete?memberId=${memberId}`, { method: 'DELETE' });
+            if (res.code === 200) {
+                deletePlayerModal.hide();
+                loadSquadData();
+            } else {
+                alert(res.msg);
+            }
+        } catch (err) { alert("删除请求失败"); }
+    }
+
+    async function openSkillModal(memberId, fullName) {
+        const form = document.getElementById('skillForm');
+        form.reset();
+        document.getElementById('assessMemberId').value = memberId;
+        document.getElementById('skPlayerName').value = fullName;
+        document.getElementById('skSquadName').value = document.getElementById('dispSqName').innerText;
+        skillModal.show();
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/assessment/latest?memberId=${memberId}`);
+            if (res.code === 200 && res.data) {
+                const dbData = res.data;
+                for (const key in dbData) {
+                    if (dbData[key] !== null && key !== 'memberId') {
+                        if (key.includes('comment')) {
+                            const textarea = form.querySelector(`textarea[name="${key}"]`);
+                            if (textarea) textarea.value = dbData[key];
+                        } else {
+                            const radio = form.querySelector(`input[name="${key}"][value="${dbData[key]}"]`);
+                            if (radio) radio.checked = true;
+                        }
+                    }
+                }
+            }
+        } catch (e) { console.error("加载历史打分失败", e); }
+    }
+
+    document.getElementById('playerForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        formData.append('squadId', document.getElementById('squadSelector').value);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/member/add`, { method: 'POST', body: JSON.stringify(data) });
+            if(res.code === 200) {
+                playerModal.hide();
+                this.reset();
+                loadSquadData();
+            } else { alert(res.msg); }
+        } catch (err) { alert("请求失败"); }
+    });
+
+    document.getElementById('skillForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/assessment/save`, { method: 'POST', body: JSON.stringify(data) });
+            if(res.code === 200) {
+                alert("打分表已完美录入数据库！");
+                skillModal.hide();
+            } else { alert(res.msg); }
+        } catch (err) { alert("保存失败"); }
+    });
+
+    // ================= 🌟 战术板的 JavaScript 后端联络逻辑 =================
+    async function openPositionModal(memberId, playerName) {
+        document.getElementById('posMemberId').value = memberId;
+        document.getElementById('posPlayerName').innerText = playerName;
+
+        // 先清空所有勾选
+        document.querySelectorAll('.pos-cb').forEach(cb => cb.checked = false);
+
+        // 去后端拉取该球员现有的位置
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/coach/position/get?memberId=${memberId}`, { method: 'GET' });
+            if (res.code === 200 && res.data) {
+                // 自动勾选已有位置
+                res.data.forEach(posName => {
+                    const cb = Array.from(document.querySelectorAll('.pos-cb')).find(el => el.value === posName);
+                    if (cb) cb.checked = true;
+                });
+            }
+        } catch (e) { console.error("Failed to load positions", e); }
+
+        positionModal.show();
+    }
+
+    async function savePlayerPositions() {
+        const memberId = document.getElementById('posMemberId').value;
+        // 把所有被勾选的 checkbox 的值收集起来变成一个数组
+        const selectedPositions = Array.from(document.querySelectorAll('.pos-cb:checked')).map(cb => cb.value);
+
+        try {
+            const res = await fetchWithAuth(`${BASE_URL}/coach/position/update?memberId=${memberId}`, {
+                method: 'POST',
+                body: JSON.stringify(selectedPositions)
+            });
+
+            if (res.code === 200) {
+                positionModal.hide();
+            } else {
+                alert("Failed: " + res.msg);
+            }
+        } catch (e) { alert("Network Error"); }
+    }
+
+    window.onload = initPage;
+
+    function switchRole(role) {
+        localStorage.setItem('simplyRole', role);
+        location.reload();
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('simplyRole');
+        localStorage.removeItem('username');
+        localStorage.removeItem('roleId');
+        window.location.href = 'index.html';
+    }
+</script>
+</body>
+</html>

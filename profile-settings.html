@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - Simply Rugby</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f4f7f6; padding-bottom: 50px; }
+        .navbar-custom { background-color: #1a472a; }
+        .profile-header { background: linear-gradient(135deg, #1a472a 0%, #2c7a4b 100%); color: white; padding: 40px 0; text-align: center; margin-bottom: -30px; }
+        .profile-avatar { width: 100px; height: 100px; background-color: #e67e22; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 40px; border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card-header { background-color: white; border-bottom: 1px solid #eee; border-radius: 15px 15px 0 0 !important; padding: 15px 25px; font-weight: 600; color: #1a472a; }
+        .form-label { font-weight: 500; color: #555; font-size: 0.9rem; }
+        .form-control { border-radius: 8px; padding: 10px 15px; }
+        .form-control:focus { border-color: #e67e22; box-shadow: 0 0 0 0.25rem rgba(230, 126, 34, 0.25); }
+        .btn-save { background-color: #e67e22; color: white; font-weight: 600; padding: 12px 30px; border-radius: 30px; transition: 0.3s; }
+        .btn-save:hover { background-color: #d67118; color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(230,126,34,0.3); }
+        .section-icon { width: 30px; text-align: center; margin-right: 8px; color: #e67e22; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark navbar-custom shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-rugby-ball me-2"></i>Simply Rugby</a>
+        <button class="btn btn-outline-light btn-sm" onclick="goBack()"><i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard</button>
+    </div>
+</nav>
+
+<div class="profile-header">
+    <div class="profile-avatar mb-2"><i class="fa-solid fa-user"></i></div>
+    <h3 class="fw-bold mb-0" id="headerName">Loading...</h3>
+    <p class="text-white-50 mb-0" id="headerRole">Member Profile</p>
+</div>
+
+<div class="container" style="max-width: 800px; margin-top: 50px;">
+    <form id="profileForm">
+
+        <div class="card">
+            <div class="card-header"><i class="fa-solid fa-id-card section-icon"></i> Basic Information</div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address (Login ID)</label>
+                        <input type="email" class="form-control bg-light" id="email" readonly disabled>
+                        <small class="text-muted">Email cannot be changed.</small>
+                    </div>
+                    <div class="col-md-6 member-only">
+                        <label class="form-label">SRU Number</label>
+                        <input type="text" class="form-control bg-light" id="sruNumber" readonly disabled>
+                    </div>
+                    <div class="col-md-6 member-only">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control bg-light" id="dob" readonly disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="memberOnlySections" class="member-only">
+
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-address-book section-icon"></i> Contact Details</div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Home Address</label>
+                            <input type="text" class="form-control" id="address" placeholder="123 Rugby Street, Edinburgh">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Postcode</label>
+                            <input type="text" class="form-control" id="postcode" placeholder="EH1 1AA">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Home Telephone</label>
+                            <input type="text" class="form-control" id="telephone">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" class="form-control" id="mobileNumber">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><i class="fa-solid fa-notes-medical section-icon text-danger"></i> Medical Information</div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Doctor's Name</label>
+                            <input type="text" class="form-control" id="doctorName" placeholder="Dr. Smith">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Doctor's Telephone</label>
+                            <input type="text" class="form-control" id="doctorTel">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Known Medical Conditions (Allergies, Asthma, etc.)</label>
+                            <textarea class="form-control" id="medicalConditions" rows="3" placeholder="None"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-save btn-lg w-50" id="saveBtn">
+                <i class="fa-solid fa-floppy-disk me-2"></i> Save Changes
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const BASE_URL = 'http://localhost:8000';
+    let currentDto = {};
+
+    window.onload = async () => {
+        const username = localStorage.getItem('username');
+        if (!username) {
+            alert("Please login first!");
+            window.location.href = 'login.html';
+            return;
+        }
+        await loadProfileData(username);
+    };
+
+    // 1. 从后端加载数据并控制界面
+    async function loadProfileData(username) {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${BASE_URL}/profile/me?username=${username}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const res = await response.json();
+
+            if (res.code === 200) {
+                currentDto = res.data;
+                const actualRoleId = res.data.roleId; // 🌟 用后端返回的真实身份！100%可靠
+
+                // 🌟 动态变脸：如果是教练 (6)，狠狠地隐藏球员专属字段！
+                if (actualRoleId == 6) {
+                    document.querySelectorAll('.member-only').forEach(el => el.style.display = 'none');
+                    document.getElementById('headerRole').innerText = "Coach Profile";
+                } else if (actualRoleId == 4) {
+                    document.getElementById('headerRole').innerText = "Secretary Profile";
+                } else {
+                    document.getElementById('headerRole').innerText = "Player Profile";
+                }
+
+                // 填充共享表单
+                document.getElementById('headerName').innerText = res.data.fullName || 'User';
+                document.getElementById('fullName').value = res.data.fullName || '';
+                document.getElementById('email').value = res.data.email || '';
+
+                // 如果不是教练，填充下方数据
+                if (actualRoleId != 6) {
+                    document.getElementById('sruNumber').value = res.data.sruNumber || 'N/A';
+                    document.getElementById('dob').value = res.data.dateOfBirth || '';
+                    document.getElementById('address').value = res.data.address || '';
+                    document.getElementById('postcode').value = res.data.postcode || '';
+                    document.getElementById('telephone').value = res.data.telephone || '';
+                    document.getElementById('mobileNumber').value = res.data.mobileNumber || '';
+                    document.getElementById('doctorName').value = res.data.doctorName || '';
+                    document.getElementById('doctorTel').value = res.data.doctorTel || '';
+                    document.getElementById('medicalConditions').value = res.data.knownMedicalConditions || '';
+                }
+            } else {
+                alert("Failed to load profile data.");
+            }
+        } catch (error) {
+            console.error("Error loading profile:", error);
+        }
+    }
+
+    // 2. 提交更新数据 (保持不变)
+    document.getElementById('profileForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('saveBtn');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Saving...';
+        btn.disabled = true;
+
+        const updatePayload = {
+            roleId: currentDto.roleId,
+            coachId: currentDto.coachId,
+            memberId: currentDto.memberId,
+            fullName: document.getElementById('fullName').value,
+            address: document.getElementById('address').value,
+            postcode: document.getElementById('postcode').value,
+            telephone: document.getElementById('telephone').value,
+            mobileNumber: document.getElementById('mobileNumber').value,
+            doctorName: document.getElementById('doctorName').value,
+            doctorTel: document.getElementById('doctorTel').value,
+            knownMedicalConditions: document.getElementById('medicalConditions').value
+        };
+
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${BASE_URL}/profile/update`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(updatePayload)
+            });
+            const res = await response.json();
+
+            if (res.code === 200) {
+                alert("Profile successfully updated!");
+                document.getElementById('headerName').innerText = updatePayload.fullName;
+            } else {
+                alert("Update failed: " + res.msg);
+            }
+        } catch (error) {
+            alert("Network Error!");
+        } finally {
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i> Save Changes';
+            btn.disabled = false;
+        }
+    });
+
+    // 3. 🌟 智能返回按钮：根据身份退回到对应的老家！
+    // 3. 🌟 智能返回按钮：直接回统一大厅！
+    // 🌟 终极修复：统一退回大厅！
+    function goBack() {
+        window.location.href = 'home.html';
+    }
+</script>
+
+</body>
+</html>

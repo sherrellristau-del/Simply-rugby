@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 🌟 沉浸式橄榄球背景 */
+            background: linear-gradient(rgba(10, 30, 20, 0.7), rgba(10, 30, 20, 0.8)),
+            url('https://images.unsplash.com/photo-1544256728-6a56e5458428?q=80&w=1920&auto=format&fit=crop') no-repeat center center;
+            background-size: cover;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            /* 🌟 高级毛玻璃效果 */
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            padding: 40px 30px;
+            color: white;
+        }
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 15px;
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #e67e22;
+            color: white;
+            box-shadow: 0 0 0 0.25rem rgba(230, 126, 34, 0.25);
+        }
+        .form-control::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e67e22;
+        }
+        .btn-rugby {
+            background-color: #e67e22;
+            color: white;
+            font-weight: 700;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .btn-rugby:hover { background-color: #d67118; transform: translateY(-2px); }
+        .back-link { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .back-link:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-football me-2 text-warning"></i>Simply Rugby</h2>
+        <p class="opacity-75">Welcome back, please sign in.</p>
+    </div>
+
+    <form id="loginForm">
+        <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase tracking-wider">Username</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                <input type="text" class="form-control" id="username" placeholder="Enter your username" required>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase tracking-wider">Password</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-rugby w-100 mb-3" id="loginBtn">
+            Sign In <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+    </form>
+
+    <div id="errorMsg" class="alert alert-danger text-center fw-bold d-none py-2" style="font-size: 0.9rem;"></div>
+
+    <div class="text-center mt-4">
+        <a href="register.html" class="text-warning text-decoration-none fw-bold mb-2 d-block">Don't have an account? Register</a>
+        <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left me-1"></i> Back to Home</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        const errorDiv = document.getElementById('errorMsg');
+        const btn = document.getElementById('loginBtn');
+
+        errorDiv.classList.add('d-none');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Authenticating...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('http://localhost:8000/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass })
+            });
+
+            const resJson = await response.json();
+
+            if (resJson.code === 200) {
+                // 1. 存入核心 Token 和 真实的 RoleID (极其重要！)
+                localStorage.setItem('token', resJson.data.token);
+                localStorage.setItem('roleId', resJson.data.roleId);
+
+                // 2. 精准映射前端的 Role 字符串
+                let roleStr = 'guest';
+                if (resJson.data.roleId == 6) roleStr = 'coach';
+                else if (resJson.data.roleId == 4) roleStr = 'sec_member';
+                else if (resJson.data.roleId == 5) roleStr = 'sec_fixture';
+                else if (resJson.data.roleId == 3) roleStr = 'player';
+                else if (resJson.data.roleId == 2) roleStr = 'member_non';
+
+                // 3. 存入其它信息并跳转
+                localStorage.setItem('simplyRole', roleStr);
+                localStorage.setItem('username', resJson.data.username);
+                localStorage.setItem('memberId', resJson.data.memberId);
+                window.location.href = 'index.html';
+            } else {
+                errorDiv.innerText = resJson.msg;
+                errorDiv.classList.remove('d-none');
+            }
+        } catch (err) {
+            errorDiv.innerText = "Network Error! Please check server.";
+            errorDiv.classList.remove('d-none');
+        } finally {
+            btn.innerHTML = 'Sign In <i class="fa-solid fa-arrow-right ms-2"></i>';
+            btn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
